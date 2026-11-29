@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My File Vault</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#00f45c;--green2:#00c978;--panel:rgba(0,15,11,.74);--line:rgba(77,255,155,.45)}
+html{
+  min-height:100%;
+  background-color:#03110b;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(0, 244, 92, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(0, 201, 120, 0.16) 0%, transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='180' viewBox='0 0 104 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f45c' stop-opacity='0.34'/%3E%3Cstop offset='50%25' stop-color='%2300994d' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%2300f45c' stop-opacity='0.28'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='1.5'%3E%3Cpolygon points='52,2 102,31 102,89 52,118 2,89 2,31'/%3E%3Cpolygon points='52,12 93,36 93,84 52,108 11,84 11,36' stroke-opacity='0.35'/%3E%3Cpolygon points='0,92 50,121 50,179 0,208 -50,179 -50,121'/%3E%3Cpolygon points='104,92 154,121 154,179 104,208 54,179 54,121'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: auto, auto, 104px 180px;
+  background-attachment: fixed;
+}
+body{margin:0;padding:18px 4.2%;min-height:100vh;background:transparent;color:#f4fff8;font:16px/1.35 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1500px;margin:auto;position:relative;z-index:1}
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;position:relative;min-height:78px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{font-size:54px;filter:drop-shadow(0 0 14px #00ff66)}
+h1{font-size:clamp(25px,3.2vw,42px);margin:0;font-weight:800;letter-spacing:-1px}
+.tagline{font-size:14px;color:#d4e7dc;margin-top:2px}
+.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.clock{font-size:14px;color:#eafff1;background:rgba(0,15,10,.78);border:1px solid #008f48;padding:10px 15px;border-radius:13px;white-space:nowrap;box-shadow:0 0 18px #00d95b22}
+.menuwrap{position:relative}
+.dots,.gear,.trashbtn,.aibtn{font-size:20px;padding:10px 14px;background:rgba(4,20,17,.88);border:1px solid #37564a;box-shadow:0 5px 15px #0008}
+.aibtn{font-size:15px;display:inline-flex;align-items:center;gap:6px;border-color:#00b853;background:linear-gradient(180deg,#0a3b26,#052115);color:#baffd4}
+.panel{background:var(--panel);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:17px;padding:17px 20px;margin:13px 0;box-shadow:0 8px 24px #0007,inset 0 0 18px #00ff6608}
+h2{font-size:clamp(20px,2.2vw,28px);margin:0 0 8px}
+h3{font-size:18px;margin:0 0 10px;color:#8affb8;display:flex;align-items:center;gap:8px}
+.muted,.small{color:#b7cfc1}.small{font-size:13px}
+.menu{display:none;position:absolute;right:0;top:48px;z-index:20;min-width:225px;max-height:70vh;overflow-y:auto;overscroll-behavior:contain;background:rgba(0,16,12,.97);border:1px solid #477763;border-radius:14px;padding:8px;box-shadow:0 14px 35px #000b}
+.menu.open{display:block}.menu button{display:block;width:100%;text-align:left;margin:2px 0;background:transparent;border-radius:8px}.menu button:hover{background:#16452e}.menu button.active{background:#087d3e}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.drop{border:2px dashed #62ff9b;border-radius:16px;padding:26px 18px;text-align:center;background:rgba(0,23,14,.58);box-shadow:inset 0 0 30px #00ff6610,0 0 22px #00ff6615;transition:0.2s}
+.drop.dragover{background:rgba(0,60,35,.85);border-color:#00ff66}
+.drop b{font-size:22px}
+.picklabel{display:inline-block;margin:14px 0 8px;padding:11px 20px;border-radius:11px;background:linear-gradient(180deg,#08d95a,#008a3c);border:1px solid #167b47;color:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0007}
+.picklabel:hover{filter:brightness(1.12)}
+button{border:1px solid #167b47;border-radius:10px;padding:10px 14px;background:linear-gradient(180deg,#08d95a,#008a3c);color:white;font-weight:700;cursor:pointer;box-shadow:0 3px 12px #0006}
+button:hover{filter:brightness(1.12)}.secondary{background:linear-gradient(180deg,#173c36,#102923);border-color:#42685d}.danger{background:linear-gradient(180deg,#642b2c,#35191c);border-color:#9c4b4d}
+button:disabled{opacity:0.45;cursor:not-allowed;filter:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.tab{background:rgba(0,20,14,.75);border:1px solid #2e5948;color:#c9e6d5;padding:8px 14px;border-radius:20px;font-size:14px}
+.tab.active{background:linear-gradient(180deg,#08d95a,#008a3c);color:#fff;border-color:#54ff98}
+.secbox{margin-top:18px;padding-top:14px;border-top:1px solid rgba(77,255,155,.22)}
+.secbox:first-child{margin-top:0;padding-top:0;border-top:0}
+.photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.photocard{background:rgba(0,18,13,.82);border:1px solid #2e5647;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.photothumb{width:100%;height:130px;object-fit:cover;background:#020a07;cursor:pointer;display:block}
+.photobody{padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.file{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 6px;border-bottom:1px solid #315247;background:rgba(0,0,0,.18);border-radius:8px;margin-bottom:4px}.file:last-child{border:0}
+.fileinfo{display:flex;align-items:center;gap:12px;min-width:0;flex:1}.fileinfo>div{min-width:0}.name{font-weight:700;overflow-wrap:anywhere}.actions{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0}.actions button{min-width:74px;padding:8px 11px;font-size:13px}
+.empty{text-align:center;padding:18px;color:#c0d5c9}#status{padding-top:10px;white-space:pre-wrap;color:#baffd0;font-size:14px}
+.progwrap{display:none;margin-top:10px;background:#03140e;border:1px solid #2e664d;border-radius:10px;overflow:hidden;height:14px}
+.progbar{height:100%;width:0%;background:linear-gradient(90deg,#00c978,#00f45c);transition:width 0.15s}
+.bulkbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:13px 0;padding:10px 12px;background:rgba(0,0,0,.62);border:1px solid #284c3e;border-radius:12px}
+dialog{width:min(94vw,760px);max-height:90vh;overflow:auto;background:#06140f;color:#effff5;border:1px solid #4a8b6a;border-radius:15px;padding:20px}dialog::backdrop{background:#000c}
+input[type=password],input[type=text]{width:100%;padding:12px;border-radius:8px;border:1px solid #477763;background:#07110d;color:white;margin:8px 0}
+#previewContent{margin-top:14px;max-height:70vh;overflow:auto}#previewContent iframe{width:100%;height:65vh;border:0;background:white}#previewContent img,#previewContent video{max-width:100%;max-height:65vh;display:block;margin:auto}#previewContent pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#081c12;padding:12px;border-radius:8px}
+.settingsrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #293653}
+.compact .file{padding:7px 4px}.compact .panel{padding:13px}
+/* AI Bot Chat Styling */
+.aichat{height:320px;overflow-y:auto;background:#030e0a;border:1px solid #2b5443;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.msg{max-width:85%;padding:10px 13px;border-radius:12px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.bot{align-self:flex-start;background:#09261b;border:1px solid #28694c;color:#eafff2}
+.msg.user{align-self:flex-end;background:#087d3e;color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{background:#092419;border:1px solid #2e664d;color:#baffd4;padding:5px 10px;border-radius:14px;font-size:12px;font-weight:600}
+@media(max-width:720px){body{padding:10px}.top{align-items:flex-start;flex-wrap:wrap}.topright{margin-left:auto;gap:6px}.clock{font-size:11px;padding:7px}.logo{font-size:38px}.file{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.panel{padding:13px}}
+</style></head><body><main>
+<div class="top">
+  <div class="brand"><div class="logo">🔐</div><div><h1>My File <span style="color:#00f45c">Vault</span></h1><div class="tagline">Your Private Files, Always Safe 🛡️</div></div></div>
+  <div class="topright">
+    <span id="clock" class="clock">--:--:--</span>
+    <button id="aiBtn" class="aibtn" title="Vault AI Assistant">🤖 Vault AI</button>
+    <button id="trashBtn" class="trashbtn" title="Delete History & Trash">🗑 <span id="trashBadge" class="small">0</span></button>
+    <button id="settingsBtn" class="gear" title="Settings" aria-label="Settings">⚙</button>
+    <div class="menuwrap"><button id="menuBtn" class="dots" aria-label="Open vault menu">⋮</button><div id="menu" class="menu"></div></div>
+  </div>
+</div>
+<p class="muted">🛡️ Choose a vault. Each vault has its own files, sections, and storage limit.</p>
+<section class="panel"><div class="row"><div><h2 id="vaultTitle" style="margin:0">Vault 1</h2><div id="vaultInfo" class="small">Free vault</div></div><span id="usage" class="small"></span></div></section>
+<section class="panel">
+  <div class="drop" id="dropZone">
+    <b>Add files to this vault</b><br>
+    <label for="picker" class="picklabel">📁 Choose Files to Upload</label>
+    <input id="picker" type="file" multiple style="display:none">
+    <div class="small">Supports Photos, Songs, Videos & Large 1 GB+ Files (Stored locally in this browser)</div>
+  </div>
+  <div class="progwrap" id="progWrap"><div class="progbar" id="progBar"></div></div>
+  <div id="status" role="status"></div>
+</section>
+<section class="panel">
+  <div class="row"><h2 style="margin:0">Saved Items</h2><button id="refresh" class="secondary">Refresh</button></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="all">All (<span id="cntAll">0</span>)</button>
+    <button class="tab" data-tab="photos">📸 Photos (<span id="cntPhotos">0</span>)</button>
+    <button class="tab" data-tab="songs">🎵 Songs (<span id="cntSongs">0</span>)</button>
+    <button class="tab" data-tab="files">📁 Files & Videos (<span id="cntFiles">0</span>)</button>
+  </div>
+  <div class="bulkbar">
+    <label><input type="checkbox" id="selectAll"> Select all</label>
+    <span id="selectedCount" class="small">0 selected</span>
+    <button id="moveSelected" class="secondary" disabled>Move selected</button>
+    <button id="deleteSelected" class="danger" disabled>Delete selected</button>
+  </div>
+  <div id="list"><div class="empty">Loading…</div></div>
+</section>
+<p class="small">Vault limits are app-level targets (Vault 1: 1 GB through Vault 10: 10 GB). Actual storage depends on browser/device quota. Local browser storage only.</p>
+</main>
+
+<!-- AI Bot Dialog -->
+<dialog id="aiDialog">
+  <div class="row">
+    <div><h2 style="margin:0">🤖 Vault AI Assistant</h2><div class="small">Offline Smart Detector — Scans your vaults, photos, songs, files & trash</div></div>
+    <button id="closeAi" class="secondary">✕</button>
+  </div>
+  <div class="aichat" id="aiChat">
+    <div class="msg bot">Namaste! Main aapka **Vault AI** hoon 🤖. Main aapke saare 10 vaults, photos, songs, badi files aur delete history ko scan karke aapke sawalon ka jawab de sakta hoon. Poochiye kya jaanna hai?</div>
+  </div>
+  <div class="chips">
+    <button type="button" class="chip" data-q="Vault summary batao">📊 Vault Summary</button>
+    <button type="button" class="chip" data-q="Sabse badi file kaun si hai?">📦 Largest File</button>
+    <button type="button" class="chip" data-q="Kitni photos aur songs hain?">📸 Photos & Songs</button>
+    <button type="button" class="chip" data-q="Delete history mein kya hai?">🗑 Trash Status</button>
+  </div>
+  <form id="aiForm" class="row" style="gap:8px">
+    <input id="aiInput" type="text" placeholder="Apne vault ya kisi file ke baare mein poochein..." style="flex:1;margin:0" required>
+    <button type="submit">Send</button>
+  </form>
+</dialog>
+
+<!-- Trash / Delete History Dialog -->
+<dialog id="trashDialog">
+  <div class="row"><h2 style="margin:0">🗑 Delete History & Trash</h2><button id="closeTrash" class="secondary">✕</button></div>
+  <p class="small">Deleted files stay here until restored or permanently removed.</p>
+  <div class="row" style="margin-bottom:10px">
+    <span id="trashSummary" class="small">0 items in trash</span>
+    <button id="emptyTrash" class="danger">Empty Trash Forever</button>
+  </div>
+  <div id="trashList"></div>
+  <h3 style="margin-top:18px;font-size:16px">📜 Permanent Deletion Log</h3>
+  <div id="permLog" class="small" style="max-height:150px;overflow:auto;background:#030e0a;padding:10px;border-radius:8px;border:1px solid #264a3b"></div>
+</dialog>
+
+<dialog id="login"><form id="loginForm"><h2 id="loginTitle">Vault password</h2><p id="loginHelp" class="muted"></p><input id="password" type="password" autocomplete="current-password" placeholder="Enter password" required><div class="row"><button type="button" id="cancel" class="secondary">Cancel</button><button type="submit">Continue</button></div></form></dialog>
+<dialog id="settings"><div class="row"><h2 style="margin:0">⚙ Settings</h2><button id="closeSettings" class="secondary">✕</button></div><div class="settingsrow"><label for="sortOrder">File sorting</label><select id="sortOrder"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="name">Name A–Z</option><option value="largest">Largest first</option></select></div><div class="settingsrow"><label for="compactMode">Compact file list</label><input id="compactMode" type="checkbox"></div><p class="small">Settings are saved on this device.</p></dialog>
+<dialog id="preview"><div class="row"><div><h2 id="previewTitle" style="margin:0">Open file</h2><div id="previewMeta" class="small"></div></div><div class="actions"><button id="previewEdit" class="secondary" hidden>Edit text</button><button id="previewDownload" class="secondary">Download</button><button id="previewShare" class="secondary">Share</button><button id="closePreview" class="secondary">✕</button></div></div><div id="previewContent"></div></dialog>
+<dialog id="editor"><form id="editorForm"><div class="row"><h2 id="editorTitle" style="margin:0">Edit file</h2><button type="button" id="closeEditor" class="secondary">✕</button></div><p class="small">Edit the text below, then save to update this file in the current vault.</p><textarea id="editorText" spellcheck="false" style="width:100%;min-height:55vh;background:#03120c;color:#effff5;border:1px solid #477763;border-radius:10px;padding:12px;font:14px/1.5 monospace;resize:vertical"></textarea><div class="row" style="margin-top:12px"><span id="editorStatus" class="small"></span><button type="submit">Save changes</button></div></form></dialog>
+<dialog id="moveDialog"><form id="moveForm"><h2>Move file(s) to another vault</h2><p id="moveInfo" class="muted"></p><label for="targetVault">Destination vault</label><select id="targetVault" style="width:100%;padding:11px;margin:10px 0;background:#07110d;color:white;border:1px solid #477763;border-radius:8px"></select><div class="row"><button type="button" id="cancelMove" class="secondary">Cancel</button><button type="submit">Move files</button></div></form></dialog>
+
+<script>
+(()=>{
+const DB='MyFileVaultDB_v5',META_STORE='meta',CHUNK_STORE='chunks',GB=1024**3,CHUNK_SIZE=8*1024*1024;
+let db=null,dbPromise=null,current=1,activeTab='all',unlocked=new Set(),selected=new Set(),previewUrl=null,activeFile=null,movingIds=[];
+const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
+
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+
+function openDB(){
+ if(db)return Promise.resolve(db);
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise((resolve,reject)=>{
+  let r=indexedDB.open(DB,1);
+  r.onupgradeneeded=()=>{
+   let d=r.result;
+   if(!d.objectStoreNames.contains(META_STORE))d.createObjectStore(META_STORE,{keyPath:'id',autoIncrement:true});
+   if(!d.objectStoreNames.contains(CHUNK_STORE))d.createObjectStore(CHUNK_STORE,{keyPath:'key'});
+  };
+  r.onsuccess=()=>{db=r.result;db.onversionchange=()=>{db.close();db=null;dbPromise=null};resolve(db)};
+  r.onerror=()=>reject(r.error||new Error('IndexedDB open failed'));
+ }).catch(e=>{dbPromise=null;throw e});
+ return dbPromise;
+}
+
+async function allMeta(){
+ await openDB();
+ return new Promise((resolve,reject)=>{
+  let tx=db.transaction(META_STORE,'readonly'),req=tx.objectStore(META_STORE).getAll();
+  req.onsuccess=()=>resolve(req.result||[]);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+async function getMeta(id){
+ await openDB();
+ return new Promise((resolve,reject)=>{
+  let tx=db.transaction(META_STORE,'readonly'),req=tx.objectStore(META_STORE).get(id);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+
+async function putMeta(rec){
+ await openDB();
+ return new Promise((resolve,reject)=>{
+  let tx=db.transaction(META_STORE,'readwrite'),req=tx.objectStore(META_STORE).put(rec);
+  tx.oncomplete=()=>resolve(req.result);
+  tx.onerror=()=>reject(tx.error||req.error);
+ });
+}
+
+async function saveFileHybrid(vault,file,onProgress){
+ await openDB();
+ if(file.size<=CHUNK_SIZE){
+  onProgress(50);
+  await new Promise((resolve,reject)=>{
+   let tx=db.transaction(META_STORE,'readwrite');
+   tx.objectStore(META_STORE).add({
+    vault,name:file.name,type:file.type||'application/octet-stream',size:file.size,added:Date.now(),deleted:false,chunked:false,blob:file
+   });
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error||new Error('Save failed'));
+  });
+  onProgress(100);
+  return;
+ }
+ let fileKey='f_'+Date.now()+'_'+Math.random().toString(36).slice(2);
+ let totalChunks=Math.ceil(file.size/CHUNK_SIZE);
+ for(let i=0;i<totalChunks;i++){
+  let slice=file.slice(i*CHUNK_SIZE,Math.min((i+1)*CHUNK_SIZE,file.size));
+  await new Promise((resolve,reject)=>{
+   let tx=db.transaction(CHUNK_STORE,'readwrite');
+   tx.objectStore(CHUNK_STORE).put({key:`${fileKey}_${i}`,blob:slice});
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error||new Error('Chunk write error'));
+  });
+  onProgress(Math.round(((i+1)/totalChunks)*100));
+ }
+ await new Promise((resolve,reject)=>{
+  let tx=db.transaction(META_STORE,'readwrite');
+  tx.objectStore(META_STORE).add({
+   vault,name:file.name,type:file.type||'application/octet-stream',size:file.size,added:Date.now(),deleted:false,chunked:true,fileKey,totalChunks
+  });
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error||new Error('Metadata save error'));
+ });
+}
+
+async function assembleBlob(meta){
+ if(!meta.chunked&&meta.blob)return meta.blob;
+ await openDB();
+ let parts=[];
+ for(let i=0;i<(meta.totalChunks||0);i++){
+  let chunk=await new Promise((resolve,reject)=>{
+   let tx=db.transaction(CHUNK_STORE,'readonly'),req=tx.objectStore(CHUNK_STORE).get(`${meta.fileKey}_${i}`);
+   req.onsuccess=()=>resolve(req.result);
+   req.onerror=()=>reject(req.error);
+  });
+  if(!chunk)throw new Error('Missing file chunk '+i);
+  parts.push(chunk.blob);
+ }
+ return new Blob(parts,{type:meta.type||'application/octet-stream'});
+}
+
+async function permanentDelete(meta){
+ await openDB();
+ if(meta.chunked&&meta.fileKey){
+  for(let i=0;i<(meta.totalChunks||0);i++){
+   await new Promise(res=>{
+    let tx=db.transaction(CHUNK_STORE,'readwrite');
+    tx.objectStore(CHUNK_STORE).delete(`${meta.fileKey}_${i}`);
+    tx.oncomplete=()=>res();tx.onerror=()=>res();
+   });
+  }
+ }
+ await new Promise((resolve,reject)=>{
+  let tx=db.transaction(META_STORE,'readwrite');
+  tx.objectStore(META_STORE).delete(meta.id);
+  tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);
+ });
+ let log=JSON.parse(localStorage.getItem('vaultPermLog')||'[]');
+ log.unshift({name:meta.name,vault:meta.vault,size:meta.size,time:new Date().toLocaleString()});
+ localStorage.setItem('vaultPermLog',JSON.stringify(log.slice(0,50)));
+}
+
+function getCategory(x){
+ let t=(x.type||'').toLowerCase(),n=(x.name||'').toLowerCase();
+ if(t.startsWith('image/')||/\.(jpg|jpeg|png|gif|webp|bmp|svg|heic)$/i.test(n))return 'photos';
+ if(t.startsWith('audio/')||/\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(n))return 'songs';
+ return 'files';
+}
+
+function fmt(n){if(!n)return'0 B';if(n<1024)return n+' B';let u=['KB','MB','GB','TB'],i=-1;do{n/=1024;i++}while(n>=1024&&i<u.length-1);return n.toFixed(1)+' '+u[i]}
+function limit(v){return v*GB}
+function tick(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+new Date().toLocaleDateString([],{day:'2-digit',month:'short',year:'numeric'})}
+
+function menuBuild(){
+ let m=$('menu');m.innerHTML='';
+ for(let v=1;v<=10;v++){
+  let b=document.createElement('button');
+  b.textContent=`Vault ${v}${v===1?' — Free':` — ${v} GB`}`;
+  if(v===current)b.className='active';
+  b.onclick=()=>chooseVault(v);
+  m.append(b);
+ }
+}
+
+async function chooseVault(v){
+ $('menu').classList.remove('open');
+ if(v!==1&&!unlocked.has(v)){
+  let key='myVault10Password_'+v,existing=localStorage.getItem(key);
+  $('loginTitle').textContent='Vault '+v+' password';
+  $('loginHelp').textContent=existing?'Enter the password for Vault '+v+'.':'Create a password for Vault '+v+'. Saved on this device.';
+  $('password').value='';$('password').dataset.vault=v;$('password').dataset.setup=existing?'0':'1';
+  $('login').showModal();return;
+ }
+ current=v;selected.clear();render();menuBuild();
+}
+
+$('loginForm').onsubmit=e=>{
+ e.preventDefault();
+ let v=Number($('password').dataset.vault),key='myVault10Password_'+v,p=$('password').value;
+ if($('password').dataset.setup==='1'){
+  if(p.length<4){alert('Use at least 4 characters.');return}
+  localStorage.setItem(key,p);
+ }else if(localStorage.getItem(key)!==p){alert('Incorrect password.');return}
+ unlocked.add(v);$('login').close();current=v;selected.clear();render();menuBuild();
+};
+
+$('cancel').onclick=()=>$('login').close();
+$('menuBtn').onclick=e=>{e.stopPropagation();$('menu').classList.toggle('open')};
+document.addEventListener('click',e=>{if(!e.target.closest('.menuwrap'))$('menu').classList.remove('open')});
+$('settingsBtn').onclick=()=>$('settings').showModal();
+$('closeSettings').onclick=()=>$('settings').close();
+
+document.querySelectorAll('.tab').forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeTab=btn.dataset.tab;
+  render();
+ };
+});
+
+$('sortOrder').value=localStorage.getItem('vaultSort')||'newest';
+$('compactMode').checked=localStorage.getItem('vaultCompact')==='1';
+$('sortOrder').onchange=()=>{localStorage.setItem('vaultSort',$('sortOrder').value);render()};
+$('compactMode').onchange=()=>{document.body.classList.toggle('compact',$('compactMode').checked);localStorage.setItem('vaultCompact',$('compactMode').checked?'1':'0')};
+document.body.classList.toggle('compact',$('compactMode').checked);
+
+function updateBulk(total){
+ $('selectedCount').textContent=selected.size+' selected';
+ $('deleteSelected').disabled=selected.size===0;
+ $('moveSelected').disabled=selected.size===0;
+ $('selectAll').checked=total>0&&selected.size===total;
+ $('selectAll').indeterminate=selected.size>0&&selected.size<total;
+}
+
+function makeFileRow(x,totalCount){
+ let d=document.createElement('div');d.className='file';
+ let info=document.createElement('div');info.className='fileinfo';
+ let cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(x.id);
+ cb.onchange=()=>{cb.checked?selected.add(x.id):selected.delete(x.id);updateBulk(totalCount)};
+ let detail=document.createElement('div'),nm=document.createElement('div'),meta=document.createElement('div');
+ nm.className='name';nm.textContent=x.name;
+ meta.className='small';meta.textContent=`${fmt(x.size)} · ${x.type||'File'} · ${new Date(x.added||Date.now()).toLocaleDateString()}`;
+ detail.append(nm,meta);info.append(cb,detail);
+
+ let acts=document.createElement('div');acts.className='actions';
+ let openBtn=document.createElement('button');openBtn.textContent=getCategory(x)==='songs'?'▶ Play':'Open';openBtn.onclick=()=>openFile(x.id);
+ let dlBtn=document.createElement('button');dlBtn.className='secondary';dlBtn.textContent='Download';dlBtn.onclick=()=>downloadById(x.id);
+ let delBtn=document.createElement('button');delBtn.className='danger';delBtn.textContent='Delete';delBtn.onclick=()=>softDeleteOne(x.id,x.name);
+ acts.append(openBtn,dlBtn,delBtn);
+ d.append(info,acts);
+ return d;
+}
+
+async function render(){
+ try{
+  let every=await allMeta();
+  let trashed=every.filter(x=>x.deleted);
+  $('trashBadge').textContent=trashed.length;
+
+  let fs=every.filter(x=>!x.deleted&&(x.vault||1)===current);
+  let sort=$('sortOrder').value;
+  if(sort==='oldest')fs.sort((a,b)=>(a.added||0)-(b.added||0));
+  else if(sort==='name')fs.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(sort==='largest')fs.sort((a,b)=>b.size-a.size);
+  else fs.sort((a,b)=>(b.added||0)-(a.added||0));
+
+  let photos=fs.filter(x=>getCategory(x)==='photos');
+  let songs=fs.filter(x=>getCategory(x)==='songs');
+  let files=fs.filter(x=>getCategory(x)==='files');
+
+  $('cntAll').textContent=fs.length;
+  $('cntPhotos').textContent=photos.length;
+  $('cntSongs').textContent=songs.length;
+  $('cntFiles').textContent=files.length;
+
+  let used=fs.reduce((s,x)=>s+(x.size||0),0);
+  $('vaultTitle').textContent='Vault '+current;
+  $('vaultInfo').textContent=current===1?'Free vault · 1 GB target':`Password protected · ${current} GB target`;
+  $('usage').textContent=`${fmt(used)} / ${fmt(limit(current))}`;
+
+  let visible=activeTab==='all'?fs:(activeTab==='photos'?photos:(activeTab==='songs'?songs:files));
+  selected=new Set([...selected].filter(id=>visible.some(x=>x.id===id)));
+  $('list').replaceChildren();
+
+  if(!visible.length){
+   $('list').innerHTML='<div class="empty">No items in this section yet.</div>';
+   updateBulk(0);return;
+  }
+
+  if((activeTab==='all'||activeTab==='photos')&&photos.length){
+   let sec=document.createElement('div');sec.className='secbox';
+   sec.innerHTML=`<h3>📸 Photos & Images (${photos.length})</h3>`;
+   let grid=document.createElement('div');grid.className='photogrid';
+   for(let p of photos){
+    let card=document.createElement('div');card.className='photocard';
+    let img=document.createElement('img');img.className='photothumb';img.alt=p.name;
+    assembleBlob(p).then(b=>{img.src=URL.createObjectURL(b)}).catch(()=>{});
+    img.onclick=()=>openFile(p.id);
+    let body=document.createElement('div');body.className='photobody';
+    let top=document.createElement('label');top.className='small';top.style.display='flex';top.style.gap='6px';top.style.alignItems='center';
+    let cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(p.id);
+    cb.onchange=()=>{cb.checked?selected.add(p.id):selected.delete(p.id);updateBulk(visible.length)};
+    let sp=document.createElement('span');sp.textContent=p.name;sp.style.overflow='hidden';sp.style.textOverflow='ellipsis';sp.style.whiteSpace='nowrap';
+    top.append(cb,sp);
+    let row=document.createElement('div');row.style.display='flex';row.style.gap='4px';
+    let b1=document.createElement('button');b1.textContent='View';b1.style.flex='1';b1.style.padding='6px';b1.style.fontSize='12px';b1.onclick=()=>openFile(p.id);
+    let b2=document.createElement('button');b2.className='danger';b2.textContent='🗑';b2.style.padding='6px 9px';b2.style.fontSize='12px';b2.onclick=()=>softDeleteOne(p.id,p.name);
+    row.append(b1,b2);
+    body.append(top,row);card.append(img,body);grid.append(card);
+   }
+   sec.append(grid);$('list').append(sec);
+  }
+
+  if((activeTab==='all'||activeTab==='songs')&&songs.length){
+   let sec=document.createElement('div');sec.className='secbox';
+   sec.innerHTML=`<h3>🎵 Songs & Audio (${songs.length})</h3>`;
+   for(let s of songs)sec.append(makeFileRow(s,visible.length));
+   $('list').append(sec);
+  }
+
+  if((activeTab==='all'||activeTab==='files')&&files.length){
+   let sec=document.createElement('div');sec.className='secbox';
+   sec.innerHTML=`<h3>📁 Files, Videos & Documents (${files.length})</h3>`;
+   for(let f of files)sec.append(makeFileRow(f,visible.length));
+   $('list').append(sec);
+  }
+
+  updateBulk(visible.length);
+ }catch(err){
+  $('list').innerHTML=`<div class="empty" style="color:#ff8a8a">Error: ${err.message}</div>`;
+ }
+}
+
+async function handleFiles(fileList){
+ let files=Array.from(fileList||[]);
+ if(!files.length)return;
+ let all=await allMeta();
+ let currentUsed=all.filter(x=>!x.deleted&&(x.vault||1)===current).reduce((s,x)=>s+(x.size||0),0);
+ let maxAllowed=limit(current);
+ let saved=0;
+ $('progWrap').style.display='block';
+
+ for(let i=0;i<files.length;i++){
+  let f=files[i];
+  if(currentUsed+f.size>maxAllowed){
+   say(`⚠️ "${f.name}" (${fmt(f.size)}) exceeds Vault ${current} limit (${fmt(maxAllowed)}). Switch to a larger vault!`);
+   continue;
+  }
+  $('progBar').style.width='5%';
+  say(`⏳ Uploading (${i+1}/${files.length}): ${f.name} (${fmt(f.size)})...`);
+  try{
+   await saveFileHybrid(current,f,pct=>{$('progBar').style.width=pct+'%'});
+   currentUsed+=f.size;saved++;
+  }catch(e){
+   say(`❌ Upload failed for "${f.name}": ${e.message}`);
+   $('progWrap').style.display='none';
+   await render();return;
+  }
+ }
+ $('picker').value='';
+ setTimeout(()=>{$('progWrap').style.display='none';$('progBar').style.width='0%'},600);
+ if(saved>0)say(`✅ ${saved} file(s) uploaded and saved in Vault ${current}!`);
+ await render();
+}
+
+$('picker').addEventListener('change',e=>handleFiles(e.target.files));
+let dz=$('dropZone');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('dragover')};
+dz.ondragleave=()=>dz.classList.remove('dragover');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('dragover');handleFiles(e.dataTransfer.files)};
+
+$('refresh').onclick=()=>{say('');render()};
+$('selectAll').onchange=async e=>{
+ let fs=(await allMeta()).filter(x=>!x.deleted&&(x.vault||1)===current);
+ let visible=activeTab==='all'?fs:fs.filter(x=>getCategory(x)===activeTab);
+ if(e.target.checked)visible.forEach(x=>selected.add(x.id));else selected.clear();
+ render();
+};
+
+async function softDeleteOne(id,name){
+ let rec=await getMeta(id);if(!rec)return;
+ rec.deleted=true;rec.deletedAt=Date.now();
+ await putMeta(rec);
+ selected.delete(id);
+ say(`🗑 Moved "${name}" to Delete History (Trash).`);
+ render();
+}
+
+$('deleteSelected').onclick=async()=>{
+ if(!selected.size)return;
+ for(let id of selected){
+  let rec=await getMeta(id);
+  if(rec){rec.deleted=true;rec.deletedAt=Date.now();await putMeta(rec)}
+ }
+ say(`🗑 Moved ${selected.size} item(s) to Delete History.`);
+ selected.clear();render();
+};
+
+// Trash / Delete History UI
+async function renderTrash(){
+ let every=await allMeta();
+ let trashed=every.filter(x=>x.deleted).sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));
+ $('trashSummary').textContent=`${trashed.length} item(s) in Delete History`;
+ let tl=$('trashList');tl.replaceChildren();
+ if(!trashed.length){tl.innerHTML='<div class="empty">Trash is empty.</div>'}
+ for(let x of trashed){
+  let d=document.createElement('div');d.className='file';
+  let info=document.createElement('div');info.className='fileinfo';
+  info.innerHTML=`<div><div class="name">${x.name}</div><div class="small">From Vault ${x.vault} · ${fmt(x.size)} · Deleted ${new Date(x.deletedAt||Date.now()).toLocaleString()}</div></div>`;
+  let acts=document.createElement('div');acts.className='actions';
+  let resBtn=document.createElement('button');resBtn.textContent='Restore';
+  resBtn.onclick=async()=>{x.deleted=false;delete x.deletedAt;await putMeta(x);renderTrash();render()};
+  let permBtn=document.createElement('button');permBtn.className='danger';permBtn.textContent='Delete Forever';
+  permBtn.onclick=async()=>{if(confirm(`Permanently delete "${x.name}"?`)){await permanentDelete(x);renderTrash();render()}};
+  acts.append(resBtn,permBtn);d.append(info,acts);tl.append(d);
+ }
+ let log=JSON.parse(localStorage.getItem('vaultPermLog')||'[]');
+ $('permLog').innerHTML=log.length?log.map(l=>`• <b>${l.name}</b> (Vault ${l.vault}, ${fmt(l.size)}) — ${l.time}`).join('<br>'):'No permanent deletions recorded yet.';
+}
+
+$('trashBtn').onclick=()=>{renderTrash();$('trashDialog').showModal()};
+$('closeTrash').onclick=()=>$('trashDialog').close();
+$('emptyTrash').onclick=async()=>{
+ let trashed=(await allMeta()).filter(x=>x.deleted);
+ if(!trashed.length||!confirm(`Permanently delete all ${trashed.length} item(s) in Trash?`))return;
+ for(let x of trashed)await permanentDelete(x);
+ renderTrash();render();
+};
+
+// Move files
+$('moveSelected').onclick=()=>{
+ if(!selected.size)return;
+ movingIds=[...selected];
+ $('moveInfo').textContent=`Moving ${movingIds.length} item(s) from Vault ${current}:`;
+ let tv=$('targetVault');tv.innerHTML='';
+ for(let v=1;v<=10;v++){if(v!==current)tv.append(new Option(`Vault ${v} (${v} GB)`,v))}
+ $('moveDialog').showModal();
+};
+$('cancelMove').onclick=()=>$('moveDialog').close();
+$('moveForm').onsubmit=async e=>{
+ e.preventDefault();
+ let target=Number($('targetVault').value);
+ for(let id of movingIds){let rec=await getMeta(id);if(rec){rec.vault=target;await putMeta(rec)}}
+ $('moveDialog').close();selected.clear();
+ say(`✅ Moved ${movingIds.length} item(s) to Vault ${target}.`);render();
+};
+
+// Open, Edit, Download & Share
+async function openFile(id){
+ let meta=await getMeta(id);if(!meta)return;
+ activeFile=meta;
+ $('previewTitle').textContent=meta.name;
+ $('previewMeta').textContent=`${fmt(meta.size)} · ${meta.type||'Unknown'}`;
+ let box=$('previewContent');
+ box.innerHTML='<p class="muted">⏳ Loading file data...</p>';
+ let isText=meta.type.startsWith('text/')||/\.(txt|md|json|js|html|css|csv|xml|log)$/i.test(meta.name);
+ $('previewEdit').hidden=!isText||meta.size>5*1024*1024;
+ $('preview').showModal();
+
+ try{
+  let blob=await assembleBlob(meta);
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(blob);
+  box.innerHTML='';
+
+  if(meta.type.startsWith('image/')){
+   let img=document.createElement('img');img.src=previewUrl;box.append(img);
+  }else if(meta.type.startsWith('video/')){
+   let vid=document.createElement('video');vid.src=previewUrl;vid.controls=true;box.append(vid);
+  }else if(meta.type.startsWith('audio/')){
+   let aud=document.createElement('audio');aud.src=previewUrl;aud.controls=true;aud.autoplay=true;aud.style.width='100%';box.append(aud);
+  }else if(meta.type==='application/pdf'&&meta.size<=100*1024*1024){
+   let ifr=document.createElement('iframe');ifr.src=previewUrl;box.append(ifr);
+  }else if(isText&&meta.size<=5*1024*1024){
+   let pre=document.createElement('pre');pre.textContent=await blob.text();box.append(pre);
+  }else{
+   box.innerHTML=`<div style="text-align:center;padding:20px">
+    <p><b>${meta.name}</b> (${fmt(meta.size)})</p>
+    <p class="small">This file is ready. Click below to open it on your device.</p>
+    <button id="bigOpenBtn">📂 Save & Open on Device</button>
+   </div>`;
+   $('bigOpenBtn').onclick=()=>triggerDownload(blob,meta.name);
+  }
+ }catch(e){
+  box.innerHTML=`<p style="color:#ff8a8a">Error loading file: ${e.message}</p>`;
+ }
+}
+
+$('closePreview').onclick=()=>$('preview').close();
+$('previewDownload').onclick=async()=>{if(activeFile){let b=await assembleBlob(activeFile);triggerDownload(b,activeFile.name)}};
+async function downloadById(id){let m=await getMeta(id);if(m){let b=await assembleBlob(m);triggerDownload(b,m.name)}}
+function triggerDownload(blob,name){
+ let u=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=u;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(u),10000);
+}
+
+$('previewShare').onclick=async()=>{
+ if(!activeFile)return;
+ let b=await assembleBlob(activeFile);
+ let f=new File([b],activeFile.name,{type:activeFile.type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share({files:[f],title:activeFile.name})}catch(_){}
+ }else alert('Direct share not supported here. Use Download.');
+};
+
+$('previewEdit').onclick=async()=>{
+ if(!activeFile)return;
+ let b=await assembleBlob(activeFile);
+ $('editorTitle').textContent='Edit: '+activeFile.name;
+ $('editorText').value=await b.text();
+ $('editorStatus').textContent='';
+ $('preview').close();$('editor').showModal();
+};
+$('closeEditor').onclick=()=>$('editor').close();
+$('editorForm').onsubmit=async e=>{
+ e.preventDefault();if(!activeFile)return;
+ let newBlob=new Blob([$('editorText').value],{type:activeFile.type||'text/plain'});
+ activeFile.blob=newBlob;activeFile.chunked=false;activeFile.size=newBlob.size;activeFile.added=Date.now();
+ await putMeta(activeFile);$('editor').close();
+ say(`✅ Updated "${activeFile.name}".`);render();
+};
+
+// ==================== VAULT AI BOT ====================
+function addAiMsg(text,role){
+ let chat=$('aiChat');
+ let div=document.createElement('div');
+ div.className='msg '+role;
+ div.textContent=text;
+ chat.append(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+async function generateAiReply(query){
+ let q=query.toLowerCase().trim();
+ let every=await allMeta();
+ let active=every.filter(x=>!x.deleted);
+ let trashed=every.filter(x=>x.deleted);
+ let currFiles=active.filter(x=>(x.vault||1)===current);
+
+ let totalBytes=active.reduce((s,x)=>s+(x.size||0),0);
+ let photos=active.filter(x=>getCategory(x)==='photos');
+ let songs=active.filter(x=>getCategory(x)==='songs');
+ let others=active.filter(x=>getCategory(x)==='files');
+
+ if(q.includes('trash')||q.includes('delete')||q.includes('history')||q.includes('kachra')){
+  if(!trashed.length)return '🗑 Delete History (Trash) abhi bilkul khali hai. Koi bhi deleted file pending nahi hai.';
+  let list=trashed.slice(0,5).map(x=>`• ${x.name} (Vault ${x.vault}, ${fmt(x.size)})`).join('\n');
+  return `🗑 Trash mein abhi ${trashed.length} item(s) hain:\n${list}\n\nAap upar 🗑 button dabakar inhe Restore ya Forever Delete kar sakte hain.`;
+ }
+
+ if(q.includes('largest')||q.includes('badi')||q.includes('big')||q.includes('heavy')){
+  if(!active.length)return 'Abhi kisi bhi vault mein koi file save nahi hai.';
+  let sorted=[...active].sort((a,b)=>(b.size||0)-(a.size||0));
+  let top=sorted.slice(0,3).map((x,i)=>`${i+1}. ${x.name} — ${fmt(x.size)} (Vault ${x.vault})`).join('\n');
+  return `📦 Aapki sabse badi files:\n${top}`;
+ }
+
+ if(q.includes('photo')||q.includes('image')||q.includes('pic')||q.includes('song')||q.includes('gaana')||q.includes('music')||q.includes('audio')){
+  return `📊 Category Breakdown (All Vaults):\n• 📸 Photos: ${photos.length} (${fmt(photos.reduce((s,x)=>s+(x.size||0),0))})\n• 🎵 Songs/Audio: ${songs.length} (${fmt(songs.reduce((s,x)=>s+(x.size||0),0))})\n• 📁 Files/Videos: ${others.length} (${fmt(others.reduce((s,x)=>s+(x.size||0),0))})`;
+ }
+
+ if(q.includes('summary')||q.includes('status')||q.includes('kitna')||q.includes('storage')||q.includes('space')||q.includes('vault')){
+  let currUsed=currFiles.reduce((s,x)=>s+(x.size||0),0);
+  let currFree=Math.max(0,limit(current)-currUsed);
+  return `🛡️ Vault System Report:\n• Active Vault: Vault ${current} (${fmt(currUsed)} used / ${fmt(currFree)} free)\n• Total Files (All 10 Vaults): ${active.length} items (${fmt(totalBytes)})\n• Breakdown: ${photos.length} Photos, ${songs.length} Songs, ${others.length} Other Files\n• Trash Items: ${trashed.length}`;
+ }
+
+ // Search by file name if user types a keyword
+ let cleanWords=q.replace(/(find|search|dhundo|kahan|hai|file|open|batao|dikhao|meri|mera|ka|ki|ke|\?)/g,' ').trim();
+ if(cleanWords.length>=2){
+  let matches=active.filter(x=>x.name.toLowerCase().includes(cleanWords));
+  if(matches.length){
+   let mList=matches.slice(0,5).map(x=>`• ${x.name} (${fmt(x.size)}) → Vault ${x.vault} [${getCategory(x)}]`).join('\n');
+   return `🔍 "${cleanWords}" se milti-julti ${matches.length} file(s) mili:\n${mList}`;
+  }
+ }
+
+ return `🤖 Main aapke Vault ka live data detect kar sakta hoon! Abhi aapke paas total ${active.length} files (${fmt(totalBytes)}) save hain.\n\nAap mujhse pooch sakte hain:\n• "Vault summary batao"\n• "Sabse badi file kaun si hai?"\n• "Kitni photos aur songs hain?"\n• "Delete history mein kya hai?"\n• Ya kisi bhi file ka naam likh kar search karein!`;
+}
+
+$('aiBtn').onclick=()=>$('aiDialog').showModal();
+$('closeAi').onclick=()=>$('aiDialog').close();
+document.querySelectorAll('.chip').forEach(c=>{
+ c.onclick=async()=>{
+  let q=c.dataset.q;
+  addAiMsg(q,'user');
+  let ans=await generateAiReply(q);
+  addAiMsg(ans,'bot');
+ };
+});
+$('aiForm').onsubmit=async e=>{
+ e.preventDefault();
+ let inp=$('aiInput'),q=inp.value.trim();
+ if(!q)return;
+ inp.value='';
+ addAiMsg(q,'user');
+ let ans=await generateAiReply(q);
+ addAiMsg(ans,'bot');
+};
+
+tick();setInterval(tick,1000);menuBuild();render();
+})();
+</script></body></html>
